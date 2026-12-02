@@ -2,25 +2,31 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, Annotated
+from textwrap import dedent
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, StringConstraints, Field, field_validator, model_validator
 
+normalazied_string = Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]
 
 class ActionConfig(BaseModel):
     """Configuration for one action invocation."""
 
     model_config = ConfigDict(extra="forbid")
 
-    type: str = Field(min_length=1)
+    type: normalazied_string
     parameters: dict[str, Any] = Field(default_factory=dict)
 
-    @field_validator("type")
-    @classmethod
-    def nonblank_type(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("Action type cannot be blank.")
-        return value.strip().lower()
+
+class VoiceConfig(BaseModel):
+    """Voice configurations"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    on: Literal["True", "False"]
+    stt_model_path: normalazied_string | Path
+    device: str | None = None
+    wake_phrase: str | None = None
 
 
 class Command(BaseModel):
@@ -28,17 +34,10 @@ class Command(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1)
-    triggers: list[str] = Field(min_length=1)
-    actions: list[ActionConfig] = Field(min_length=1)
+    name: normalazied_string
+    triggers: list[normalazied_string]
+    actions: list[ActionConfig]
     response: str | None = None
-
-    @field_validator("name")
-    @classmethod
-    def nonblank_name(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("Command name cannot be blank.")
-        return value.strip()
 
     @field_validator("triggers")
     @classmethod
@@ -49,15 +48,26 @@ class Command(BaseModel):
         return cleaned
 
 
-class CommandConfig(BaseModel):
-    """Top-level command configuration."""
+class HandlerConfig(BaseModel):
+    """Configuration consumed by the built-in action handlers."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: normalazied_string
+    file_name: normalazied_string | Path
+
+
+class Config(BaseModel):
+    """Top-Level configuration"""
 
     model_config = ConfigDict(extra="forbid")
 
     commands: list[Command]
+    voice: VoiceConfig
+    action_handlers: dict[normalazied_string, HandlerConfig]
 
     @model_validator(mode="after")
-    def unique_triggers(self) -> "CommandConfig":
+    def unique_triggers(self) -> "Config":
         seen: dict[str, str] = {}
         for command in self.commands:
             for trigger in command.triggers:
@@ -71,8 +81,8 @@ class CommandConfig(BaseModel):
         return self
 
 
-def load_command_config(path: str | Path) -> CommandConfig:
+def load_command_config(path: str | Path) -> Config:
     """Load and validate commands from a JSON file."""
     with Path(path).open("r", encoding="utf-8") as config_file:
         data = json.load(config_file)
-    return CommandConfig.model_validate(data)
+    return Config.model_validate(data)

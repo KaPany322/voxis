@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from voxis.config.commands import load_command_config
+from voxis.config.load_config import load_command_config
 from voxis.core.action_engine import ActionEngine
 from voxis.core.registry import Registry
 from voxis.core.voice_input import listen
@@ -19,19 +19,15 @@ def speak(text: str) -> None:
 
 def run(
     config_path: str | Path,
-    voice: bool = False,
-    model_path: str | Path = "models/vosk-model-small-en-us-0.15",
-    device: int | str | None = None,
-    wake_phrase: str = "but"
 ) -> None:
     """Run the interactive CLI using the supplied JSON configuration."""
     config = load_command_config(config_path)
     registry = Registry(config)
     engine = ActionEngine(registry)
-    voice_input = listen(model_path, device=device, wake_phrase=wake_phrase) if voice else None
+    voice_input = listen(config.voice) if config.voice.on == "True" else None
     ready_message = (
         "Ready. Say Hey Voxis, then a command."
-        if voice
+        if config.voice.on == "True"
         else "Ready. Type 'exit' or 'quit' to leave."
     )
     print(f"Voxis: {ready_message}")
@@ -79,29 +75,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Voxis text command engine")
     parser.add_argument(
         "--config",
-        default="config/commands.json",
+        default="config/config.json",
         help="Path to the JSON command configuration.",
     )
-    parser.add_argument(
-        "--voice",
-        action="store_true",
-        help="Recognize microphone input offline using the local Vosk model.",
-    )
-    parser.add_argument(
-        "--model",
-        default="models/vosk-model-small-en-us-0.15",
-        help="Path to the downloaded Vosk model (used with --voice).",
-    )
-    parser.add_argument(
-        "--device",
-        help="Microphone device ID or name (list devices with 'python -m sounddevice').",
-    )
     args = parser.parse_args()
-    device = args.device
-    if device is not None and device.isdecimal():
-        device = int(device)
     try:
-        run(args.config, voice=args.voice, model_path=args.model, device=device)
+        run(args.config)
     except Exception as exc:
         parser.exit(1, f"Voxis: Could not start: {exc}\n")
 

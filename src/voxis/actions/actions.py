@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from voxis.config.commands import ActionConfig
+from voxis.config.load_config import ActionConfig
 
 class ActionHandler(Protocol):
     """Callable interface implemented by action handlers."""

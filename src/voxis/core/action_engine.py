@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from voxis.config.commands import Command
+from voxis.config.load_config import Command
 from voxis.core.registry import Registry
 from voxis.actions.actions import ActionResult
 
@@ -35,8 +35,8 @@ class ActionEngine:
                     result = handler(action)
                     if not isinstance(result, ActionResult):
                         result = ActionResult(False, "Action handler returned an invalid result.")
-                except Exception as exc:  # Keep handler failures from terminating the CLI.
-                    result = ActionResult(False, str(exc) or exc.__class__.__name__)
+                except Exception as e:  # Keep handler failures from terminating the CLI.
+                    result = ActionResult(False, str(e) or e.__class__.__name__)
             results.append(result)
             if not result.success:
                 return ExecutionResult(

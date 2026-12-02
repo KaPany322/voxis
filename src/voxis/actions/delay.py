@@ -2,7 +2,7 @@
 
 import time
 
-from voxis.config.commands import ActionConfig
+from voxis.config.load_config import ActionConfig
 from voxis.actions.actions import ActionResult
 
 
