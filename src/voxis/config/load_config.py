@@ -2,8 +2,7 @@
 
 import json
 from pathlib import Path
-from typing import Any, Literal, Annotated
-from textwrap import dedent
+from typing import Any, Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, Field, field_validator, model_validator
 
@@ -16,17 +15,6 @@ class ActionConfig(BaseModel):
 
     type: normalazied_string
     parameters: dict[str, Any] = Field(default_factory=dict)
-
-
-class VoiceConfig(BaseModel):
-    """Voice configurations"""
-
-    model_config = ConfigDict(extra="forbid")
-
-    on: Literal["True", "False"]
-    stt_model_path: normalazied_string | Path
-    device: str | None = None
-    wake_phrase: str | None = None
 
 
 class Command(BaseModel):
@@ -63,7 +51,6 @@ class Config(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     commands: list[Command]
-    voice: VoiceConfig
     action_handlers: dict[normalazied_string, HandlerConfig]
 
     @model_validator(mode="after")

@@ -1,0 +1,6 @@
+{
+  "on": "True",
+  "stt_model_path": "models/vosk-model-small-en-us-0.15",
+  "device": "1",
+  "wake_phrase": "hello victory"
+}

@@ -41,14 +41,23 @@
         }
       ],
       "response": "Launching Dota 2."
-    }
-  ],
-  "voice": {
-    "on": "True",
-    "stt_model_path": "models/vosk-model-small-en-us-0.15",
-    "device": "1",
-    "wake_phrase": "but"
-  },
+    },
+        {
+      "name": "Open YouTube",
+      "triggers": ["pen the door"],
+      "actions": [
+        {"type": "application",
+         "parameters": {"name": "dota2", "run_command":
+          [
+            "powershell.exe",
+            "-NoProfile",
+            "-Command",
+            "Start-Process 'https://www.youtube.com/'"
+          ]}
+        }
+      ],
+      "response": "YouTube opened."
+    }],
   "action_handlers": {
     "application": {"name": "ApplicationAction", "file_name": "application"},
     "delay": {"name": "DelayAction", "file_name": "delay"},
